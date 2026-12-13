@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEDGECRAFT — The Sundial Labyrinth</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main id="drafting-desk" aria-label="HEDGECRAFT Drafting Desk">
+    <section id="diorama-stage" aria-label="Maze Courtyard">
+      <div id="diorama-plinth">
+        <canvas id="maze-canvas" width="904" height="736"></canvas>
+      </div>
+    </section>
+
+    <aside id="instrument-tray" aria-label="Surveyor Instruments">
+      <header id="tray-header">
+        <div class="title-row">
+          <h1 id="game-title">HEDGECRAFT</h1>
+          <span id="garden-badge" class="mono">4 / 12</span>
+        </div>
+        <p id="game-hook">Every step turns the sundial. Cut hedges, bridge canals, bounce sunbeams before dusk.</p>
+        <div id="wing-subtitle" class="mono">WING II · REFLECTING CANALS</div>
+      </header>
+
+      <div class="brass-rule"></div>
+
+      <section id="gauges-grid" aria-label="Run Metrics">
+        <div class="gauge-cell sundial-cell">
+          <div class="gauge-label">SUNDIAL</div>
+          <div class="sundial-readout">
+            <svg id="sundial-svg" viewBox="0 0 44 26" width="44" height="26" aria-hidden="true">
+              <path d="M4 23 A18 18 0 0 1 40 23" fill="none" stroke="rgba(216,174,86,0.22)" stroke-width="3" stroke-linecap="round" />
+              <path id="sundial-arc" d="M4 23 A18 18 0 0 1 40 23" fill="none" stroke="#f0c35a" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="14" />
+              <line id="sundial-needle" x1="22" y1="23" x2="32" y2="9" stroke="#f6e7c8" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="22" cy="23" r="2.6" fill="#d8ae56" />
+            </svg>
+            <span id="hud-sunlight" class="gauge-value mono">74%</span>
+          </div>
+        </div>
+
+        <div class="gauge-cell">
+          <div class="gauge-label">TIME</div>
+          <div id="hud-time" class="gauge-value mono">00:00.0</div>
+        </div>
+
+        <div class="gauge-cell">
+          <div class="gauge-label">STEPS / PAR</div>
+          <div id="hud-steps" class="gauge-value mono">0 / 48</div>
+        </div>
+
+        <div class="gauge-cell">
+          <div class="gauge-label">SCORE</div>
+          <div id="hud-score" class="gauge-value mono">0</div>
+        </div>
+      </section>
+
+      <div class="brass-rule"></div>
+
+      <section id="automap-section" aria-label="Surveyor Automap">
+        <div class="automap-frame">
+          <canvas id="automap-canvas" width="280" height="224"></canvas>
+        </div>
+        <div class="automap-caption mono">
+          <span id="hud-charted">SURVEYOR FOLIO · 0% MAPPED</span>
+          <span id="hud-deadends">0 DEAD ENDS</span>
+        </div>
+      </section>
+
+      <div class="brass-rule"></div>
+
+      <section id="tools-section" aria-label="Route Tools">
+        <div id="tools-grid">
+          <button type="button" class="tool-btn" data-tool="shears" id="tool-shears">
+            <span class="tool-key mono">1</span>
+            <span class="tool-name">Shears</span>
+            <span class="tool-count mono" id="count-shears">×2</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="plank" id="tool-plank">
+            <span class="tool-key mono">2</span>
+            <span class="tool-name">Plank</span>
+            <span class="tool-count mono" id="count-plank">×2</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="prism" id="tool-prism">
+            <span class="tool-key mono">3</span>
+            <span class="tool-name">Prism</span>
+            <span class="tool-count mono" id="count-prism">×1</span>
+          </button>
+          <button type="button" class="tool-btn" data-tool="kite" id="tool-kite">
+            <span class="tool-key mono">4</span>
+            <span class="tool-name">Echo Kite</span>
+            <span class="tool-count mono" id="count-kite">×3</span>
+          </button>
+        </div>
+        <p id="tool-hint">WASD / Arrows or click adjacent tiles. Press 1–4 or click a tool to reshape the route.</p>
+      </section>
+
+      <div class="brass-rule"></div>
+
+      <footer id="tray-footer">
+        <button type="button" class="tray-link" id="btn-gardens">Gardens <span class="mono">[G]</span></button>
+        <button type="button" class="tray-link" id="btn-guide">Guide <span class="mono">[H]</span></button>
+        <button type="button" class="tray-link" id="btn-reset">Reset <span class="mono">[R]</span></button>
+        <button type="button" class="tray-link" id="btn-mute">Sound <span class="mono">[M]</span></button>
+      </footer>
+    </aside>
+
+    <!-- Visual How-To-Play Folio -->
+    <div id="guide-overlay" class="folio-overlay hidden" role="dialog" aria-label="Surveyor Guide">
+      <div class="folio-sheet">
+        <div class="folio-header">
+          <div>
+            <div class="folio-kicker mono">ESTATE SURVEYOR'S MANUAL</div>
+            <h2>How to Master Hedgecraft</h2>
+          </div>
+          <button type="button" class="folio-close" id="close-guide">Resume [Esc]</button>
+        </div>
+        <div class="brass-rule dark"></div>
+        <div class="guide-columns">
+          <div class="guide-step">
+            <div class="step-num mono">I</div>
+            <h3>Read the Courtyard</h3>
+            <p>Follow sunlit travertine paths toward the gilded <strong>Sun-Fountain Belvedere</strong>. Watch for darkening corners and creeping briar leaves — they warn of a blind cul-de-sac two steps ahead.</p>
+          </div>
+          <div class="guide-step">
+            <div class="step-num mono">II</div>
+            <h3>Reshape the Maze</h3>
+            <p><strong>[1] Brass Shears</strong> slice jasmine-vine trellises into permanent shortcuts. <strong>[2] Cedar Planks</strong> bridge turquoise canals. <strong>[3] Sun Prisms</strong> bounce sunbeams to hold Dusk Gates open. <strong>[4] Echo Kite</strong> reveals dead ends and exit bearing.</p>
+          </div>
+          <div class="guide-step">
+            <div class="step-num mono">III</div>
+            <h3>Outrun the Sundial</h3>
+            <p>Every step turns the sundial. Stepping into a <strong>Briar Dead End</strong> snags your cloak for <strong>−4% Sun</strong> and stamps an inked <strong>×</strong> on your vellum map. Reach the Belvedere before dusk locks the estate.</p>
+          </div>
+        </div>
+        <div class="guide-controls mono">
+          MOVE: WASD / Arrows / Click Tile &nbsp;·&nbsp; TOOLS: 1–4 or Click &nbsp;·&nbsp; ECHO: Space &nbsp;·&nbsp; RESET: R &nbsp;·&nbsp; GARDENS: G
+        </div>
+      </div>
+    </div>
+
+    <!-- 12-Garden Estate Atlas -->
+    <div id="gardens-overlay" class="folio-overlay hidden" role="dialog" aria-label="Estate Gardens">
+      <div class="folio-sheet">
+        <div class="folio-header">
+          <div>
+            <div class="folio-kicker mono">FOUR ARCHITECTURAL WINGS · TWELVE GARDENS</div>
+            <h2>The Sundial Estate Atlas</h2>
+          </div>
+          <button type="button" class="folio-close" id="close-gardens">Close [Esc]</button>
+        </div>
+        <div class="brass-rule dark"></div>
+        <div id="gardens-list" class="gardens-grid"></div>
+      </div>
+    </div>
+
+    <!-- Belvedere Finish Proof Certificate -->
+    <div id="finish-overlay" class="folio-overlay hidden" role="dialog" aria-label="Garden Cleared Certificate">
+      <div class="folio-sheet certificate-sheet">
+        <div class="cert-top">
+          <div>
+            <div class="folio-kicker mono" id="cert-wing">WING II · REFLECTING CANALS</div>
+            <h2 id="cert-title">Belvedere Reached</h2>
+            <p id="cert-sub" class="cert-subtitle">Courtyard charted and sealed before dusk.</p>
+          </div>
+          <div id="cert-seal" class="wax-seal">
+            <div class="seal-tier" id="seal-tier">GOLD</div>
+            <div class="seal-label mono">SUN SEAL</div>
+          </div>
+        </div>
+        <div class="brass-rule dark"></div>
+        <div class="cert-body">
+          <div class="cert-stats">
+            <div class="cert-stat">
+              <span class="cert-k">ELAPSED TIME</span>
+              <span class="cert-v mono" id="cert-time">00:48.4</span>
+            </div>
+            <div class="cert-stat">
+              <span class="cert-k">STEPS / PAR</span>
+              <span class="cert-v mono" id="cert-steps">51 / 54</span>
+            </div>
+            <div class="cert-stat">
+              <span class="cert-k">SUNLIGHT LEFT</span>
+              <span class="cert-v mono" id="cert-sun">62%</span>
+            </div>
+            <div class="cert-stat">
+              <span class="cert-k">MAP CHARTED</span>
+              <span class="cert-v mono" id="cert-charted">84%</span>
+            </div>
+            <div class="cert-stat">
+              <span class="cert-k">ROUTE TOOLS USED</span>
+              <span class="cert-v mono" id="cert-tools">2</span>
+            </div>
+            <div class="cert-stat">
+              <span class="cert-k">DEAD ENDS HIT</span>
+              <span class="cert-v mono" id="cert-deadends">1</span>
+            </div>
+            <div class="cert-stat cert-score-row">
+              <span class="cert-k">TOTAL SCORE</span>
+              <span class="cert-v mono" id="cert-score">1,840</span>
+            </div>
+          </div>
+          <div class="cert-map-box">
+            <canvas id="cert-map-canvas" width="260" height="200"></canvas>
+            <div class="cert-map-legend mono">
+              <span><i class="leg-dot leg-you"></i> Your Route</span>
+              <span><i class="leg-dot leg-opt"></i> Shortest Path</span>
+              <span><i class="leg-dot leg-cut"></i> Shortcuts</span>
+            </div>
+          </div>
+        </div>
+        <div class="cert-actions">
+          <button type="button" class="btn-secondary" id="btn-cert-replay">Replay Garden [R]</button>
+          <button type="button" class="btn-secondary" id="btn-cert-atlas">Estate Atlas [G]</button>
+          <button type="button" class="btn-primary" id="btn-cert-next">Next Garden → [Enter]</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
